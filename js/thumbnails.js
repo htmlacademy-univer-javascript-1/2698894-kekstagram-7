@@ -1,37 +1,39 @@
 import { showBigPicture } from './big-picture.js';
 
-const pictureTemplate = document.querySelector('#picture')
+const pictureTemplateElement = document.querySelector('#picture')
   .content
   .querySelector('.picture');
-const container = document.querySelector('.pictures');
+const picturesContainerElement = document.querySelector('.pictures');
 
 const createThumbnail = (picture) => {
   const { url, description, likes, comments } = picture;
-  const pictureElement = pictureTemplate.cloneNode(true);
-  const image = pictureElement.querySelector('.picture__img');
+  const thumbnailElement = pictureTemplateElement.cloneNode(true);
+  const thumbnailImageElement = thumbnailElement.querySelector('.picture__img');
 
-  image.src = url;
-  image.alt = description;
-  pictureElement.querySelector('.picture__likes').textContent = likes;
-  pictureElement.querySelector('.picture__comments').textContent = comments.length;
+  thumbnailImageElement.src = url;
+  thumbnailImageElement.alt = description;
+  thumbnailElement.querySelector('.picture__likes').textContent = likes;
+  thumbnailElement.querySelector('.picture__comments').textContent = comments.length;
 
-  pictureElement.addEventListener('click', (evt) => {
+  const onThumbnailClick = (evt) => {
     evt.preventDefault();
     showBigPicture(picture);
-  });
+  };
 
-  return pictureElement;
+  thumbnailElement.addEventListener('click', onThumbnailClick);
+
+  return thumbnailElement;
 };
 
 const renderThumbnails = (pictures) => {
-  container.querySelectorAll('.picture').forEach((element) => element.remove());
+  picturesContainerElement.querySelectorAll('.picture').forEach((pictureElement) => pictureElement.remove());
   const fragment = document.createDocumentFragment();
 
   pictures.forEach((picture) => {
     fragment.append(createThumbnail(picture));
   });
 
-  container.append(fragment);
+  picturesContainerElement.append(fragment);
 };
 
 export { renderThumbnails };

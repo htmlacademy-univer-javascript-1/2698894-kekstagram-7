@@ -1,19 +1,14 @@
-const getRandomInteger = (min, max) => {
-  const lower = Math.ceil(Math.min(Math.abs(min), Math.abs(max)));
-  const upper = Math.floor(Math.max(Math.abs(min), Math.abs(max)));
-  return Math.floor(Math.random() * (upper - lower + 1) + lower);
-};
+const DEFAULT_DEBOUNCE_DELAY = 500;
+const ESCAPE_KEY = 'Escape';
 
-const getRandomArrayElement = (elements) => elements[getRandomInteger(0, elements.length - 1)];
+const isEscapeKey = (evt) => evt.key === ESCAPE_KEY;
 
-const isEscapeKey = (evt) => evt.key === 'Escape';
-
-const debounce = (callback, timeoutDelay = 500) => {
+const debounce = (callback, timeoutDelay = DEFAULT_DEBOUNCE_DELAY) => {
   let timeoutId;
-  return (...rest) => {
+  return (...parameters) => {
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => callback.apply(this, rest), timeoutDelay);
+    timeoutId = setTimeout(() => callback(...parameters), timeoutDelay);
   };
 };
 
-export { getRandomInteger, getRandomArrayElement, isEscapeKey, debounce };
+export { isEscapeKey, debounce };
