@@ -1,36 +1,39 @@
 import { isEscapeKey } from './util.js';
 
 const COMMENTS_STEP = 5;
+const AVATAR_SIZE = 35;
 
 const bigPictureElement = document.querySelector('.big-picture');
-const bigPictureImage = bigPictureElement.querySelector('.big-picture__img img');
-const likesCount = bigPictureElement.querySelector('.likes-count');
-const socialCaption = bigPictureElement.querySelector('.social__caption');
-const commentsList = bigPictureElement.querySelector('.social__comments');
-const commentCountBlock = bigPictureElement.querySelector('.social__comment-count');
-const commentsLoader = bigPictureElement.querySelector('.comments-loader');
-const cancelButton = bigPictureElement.querySelector('.big-picture__cancel');
+const bigPictureImageElement = bigPictureElement.querySelector('.big-picture__img img');
+const likesCountElement = bigPictureElement.querySelector('.likes-count');
+const socialCaptionElement = bigPictureElement.querySelector('.social__caption');
+const commentsListElement = bigPictureElement.querySelector('.social__comments');
+const commentCountElement = bigPictureElement.querySelector('.social__comment-count');
+const shownCommentsCountElement = commentCountElement.querySelector('.social__comment-shown-count');
+const totalCommentsCountElement = commentCountElement.querySelector('.social__comment-total-count');
+const commentsLoaderElement = bigPictureElement.querySelector('.comments-loader');
+const cancelButtonElement = bigPictureElement.querySelector('.big-picture__cancel');
 
 let currentComments = [];
 let shownCommentsCount = 0;
 
 const createComment = ({ avatar, name, message }) => {
-  const comment = document.createElement('li');
-  comment.classList.add('social__comment');
+  const commentElement = document.createElement('li');
+  commentElement.classList.add('social__comment');
 
-  const image = document.createElement('img');
-  image.classList.add('social__picture');
-  image.src = avatar;
-  image.alt = name;
-  image.width = 35;
-  image.height = 35;
+  const avatarElement = document.createElement('img');
+  avatarElement.classList.add('social__picture');
+  avatarElement.src = avatar;
+  avatarElement.alt = name;
+  avatarElement.width = AVATAR_SIZE;
+  avatarElement.height = AVATAR_SIZE;
 
-  const text = document.createElement('p');
-  text.classList.add('social__text');
-  text.textContent = message;
+  const textElement = document.createElement('p');
+  textElement.classList.add('social__text');
+  textElement.textContent = message;
 
-  comment.append(image, text);
-  return comment;
+  commentElement.append(avatarElement, textElement);
+  return commentElement;
 };
 
 const renderNextComments = () => {
@@ -41,16 +44,13 @@ const renderNextComments = () => {
     fragment.append(createComment(comment));
   });
 
-  commentsList.append(fragment);
+  commentsListElement.append(fragment);
   shownCommentsCount += nextComments.length;
 
-  commentCountBlock.innerHTML = `${shownCommentsCount} из <span class="comments-count">${currentComments.length}</span> комментариев`;
+  shownCommentsCountElement.textContent = shownCommentsCount;
+  totalCommentsCountElement.textContent = currentComments.length;
 
-  if (shownCommentsCount >= currentComments.length) {
-    commentsLoader.classList.add('hidden');
-  } else {
-    commentsLoader.classList.remove('hidden');
-  }
+  commentsLoaderElement.classList.toggle('hidden', shownCommentsCount >= currentComments.length);
 };
 
 const onCommentsLoaderClick = () => {
@@ -60,11 +60,16 @@ const onCommentsLoaderClick = () => {
 const closeBigPicture = () => {
   bigPictureElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
-  commentsLoader.removeEventListener('click', onCommentsLoaderClick);
+  commentsLoaderElement.removeEventListener('click', onCommentsLoaderClick);
+  cancelButtonElement.removeEventListener('click', onCancelButtonClick);
   document.removeEventListener('keydown', onDocumentKeydown);
   shownCommentsCount = 0;
   currentComments = [];
 };
+
+function onCancelButtonClick() {
+  closeBigPicture();
+}
 
 function onDocumentKeydown(evt) {
   if (isEscapeKey(evt)) {
@@ -73,27 +78,23 @@ function onDocumentKeydown(evt) {
   }
 }
 
-cancelButton.addEventListener('click', () => {
-  closeBigPicture();
-});
-
 const showBigPicture = ({ url, description, likes, comments }) => {
   bigPictureElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
 
-  bigPictureImage.src = url;
-  bigPictureImage.alt = description;
-  likesCount.textContent = likes;
-  socialCaption.textContent = description;
+  bigPictureImageElement.src = url;
+  bigPictureImageElement.alt = description;
+  likesCountElement.textContent = likes;
+  socialCaptionElement.textContent = description;
 
   currentComments = comments;
   shownCommentsCount = 0;
-  commentsList.innerHTML = '';
+  commentsListElement.innerHTML = '';
 
-  commentCountBlock.classList.remove('hidden');
   renderNextComments();
 
-  commentsLoader.addEventListener('click', onCommentsLoaderClick);
+  commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
+  cancelButtonElement.addEventListener('click', onCancelButtonClick);
   document.addEventListener('keydown', onDocumentKeydown);
 };
 
