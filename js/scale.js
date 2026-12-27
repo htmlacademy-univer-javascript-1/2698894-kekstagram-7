@@ -11,21 +11,22 @@ const previewImageElement = document.querySelector('.img-upload__preview img');
 
 const scaleImage = (value) => {
   scaleValueElement.value = `${value}%`;
+  scaleValueElement.setAttribute('value', `${value}%`);
   previewImageElement.style.transform = `scale(${value / MAX_SCALE})`;
 };
 
 const onSmallerButtonClick = () => {
   const currentValue = parseInt(scaleValueElement.value, DECIMAL_BASE);
-  const newValue = currentValue - SCALE_STEP;
-  if (newValue >= MIN_SCALE) {
+  const newValue = Math.max(currentValue - SCALE_STEP, MIN_SCALE);
+  if (newValue !== currentValue) {
     scaleImage(newValue);
   }
 };
 
 const onBiggerButtonClick = () => {
   const currentValue = parseInt(scaleValueElement.value, DECIMAL_BASE);
-  const newValue = currentValue + SCALE_STEP;
-  if (newValue <= MAX_SCALE) {
+  const newValue = Math.min(currentValue + SCALE_STEP, MAX_SCALE);
+  if (newValue !== currentValue) {
     scaleImage(newValue);
   }
 };
